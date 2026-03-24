@@ -32,7 +32,7 @@ const DEMO_BATCH: Batch = {
     },
     {
       id: "2",
-      blobUrl: "https://images.unsplash.com/photo-1494790108755-2616b6b37e63?w=600&h=600&fit=crop",
+      blobUrl: "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=600&h=600&fit=crop",
       filename: "lifestyle-coffee.jpg",
       analysis: {
         score: 8,
