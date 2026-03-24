@@ -74,15 +74,18 @@ export function UploadZone() {
       onDrop={handleDrop}
       onClick={() => document.getElementById("file-input")?.click()}
       className={`
-        border-2 border-dashed rounded-xl p-16 text-center transition-colors cursor-pointer
+        relative overflow-hidden rounded-2xl border-2 border-dashed p-12 sm:p-16 text-center transition-all cursor-pointer
         ${
           dragOver
-            ? "border-primary bg-primary/5"
-            : "border-muted-foreground/25 hover:border-muted-foreground/50"
+            ? "border-blue-500 bg-blue-500/5 scale-[1.01]"
+            : "border-muted-foreground/20 hover:border-muted-foreground/40 hover:bg-muted/30"
         }
         ${uploading ? "pointer-events-none opacity-50" : ""}
       `}
     >
+      {/* Subtle gradient glow */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-violet-500/5 pointer-events-none" />
+
       <input
         id="file-input"
         type="file"
@@ -92,25 +95,34 @@ export function UploadZone() {
         onChange={handleFileSelect}
       />
 
-      {uploading ? (
-        <div>
-          <div className="text-lg font-medium mb-2">Uploading...</div>
-          <div className="text-sm text-muted-foreground">
-            Processing your photos
+      <div className="relative">
+        {uploading ? (
+          <div className="space-y-3">
+            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="text-lg font-medium">Uploading...</div>
+            <div className="text-sm text-muted-foreground">
+              Processing your photos
+            </div>
           </div>
-        </div>
-      ) : (
-        <div>
-          <div className="text-4xl mb-4">📸</div>
-          <div className="text-lg font-medium mb-2">
-            Drop your photos here
+        ) : (
+          <div className="space-y-4">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-muted/50 flex items-center justify-center text-3xl">
+              📸
+            </div>
+            <div>
+              <div className="text-lg font-semibold mb-1">
+                Drop your photos here
+              </div>
+              <div className="text-sm text-muted-foreground">
+                JPG, PNG, WebP · up to 10MB each · max 50 photos
+              </div>
+            </div>
+            <Button variant="outline" className="mt-2">
+              Select Photos
+            </Button>
           </div>
-          <div className="text-sm text-muted-foreground mb-4">
-            or click to browse — JPG, PNG, WebP up to 10MB each (max 50)
-          </div>
-          <Button variant="outline">Select Photos</Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

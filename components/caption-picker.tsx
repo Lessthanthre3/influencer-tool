@@ -10,7 +10,11 @@ interface CaptionPickerProps {
   onSelect: (caption: string) => void;
 }
 
-const TONES = ["casual", "professional", "witty"] as const;
+const TONES = [
+  { key: "casual" as const, label: "Casual", icon: "😎" },
+  { key: "professional" as const, label: "Professional", icon: "💼" },
+  { key: "witty" as const, label: "Witty", icon: "⚡" },
+];
 
 export function CaptionPicker({
   analysis,
@@ -20,7 +24,7 @@ export function CaptionPicker({
   const [editedCaption, setEditedCaption] = useState(selectedCaption || "");
   const [activeTone, setActiveTone] = useState<string | null>(null);
 
-  const selectCaption = (tone: (typeof TONES)[number]) => {
+  const selectCaption = (tone: "casual" | "professional" | "witty") => {
     const caption = `${analysis.captions[tone]} ${analysis.hashtags.join(" ")}`;
     setEditedCaption(caption);
     setActiveTone(tone);
@@ -29,27 +33,36 @@ export function CaptionPicker({
 
   return (
     <div className="space-y-3">
-      <div className="text-sm font-medium">Caption Options</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Caption Options
+      </div>
       <div className="grid gap-2">
-        {TONES.map((tone) => (
+        {TONES.map(({ key, label, icon }) => (
           <button
-            key={tone}
-            onClick={() => selectCaption(tone)}
-            className={`text-left p-3 rounded-lg border text-sm transition-colors ${
-              activeTone === tone
-                ? "border-primary bg-primary/10"
-                : "border-border hover:border-muted-foreground/50"
+            key={key}
+            onClick={() => selectCaption(key)}
+            className={`text-left p-3 rounded-xl border text-sm transition-all duration-150 ${
+              activeTone === key
+                ? "border-blue-500/50 bg-blue-500/10 ring-1 ring-blue-500/30"
+                : "border-border hover:border-muted-foreground/30 hover:bg-muted/30"
             }`}
           >
-            <div className="font-medium capitalize mb-1">{tone}</div>
-            <div className="text-muted-foreground">
-              {analysis.captions[tone]}
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs">{icon}</span>
+              <span className="font-medium text-xs uppercase tracking-wide">
+                {label}
+              </span>
+            </div>
+            <div className="text-muted-foreground leading-relaxed">
+              {analysis.captions[key]}
             </div>
           </button>
         ))}
       </div>
-      <div className="space-y-1">
-        <div className="text-sm font-medium">Edit Caption</div>
+      <div className="space-y-1.5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Edit Caption
+        </div>
         <Textarea
           value={editedCaption}
           onChange={(e) => {
@@ -58,8 +71,15 @@ export function CaptionPicker({
           }}
           placeholder="Select a caption above or write your own..."
           rows={3}
+          className="resize-none text-sm"
         />
-        <div className="text-xs text-muted-foreground text-right">
+        <div
+          className={`text-[10px] text-right font-mono ${
+            editedCaption.length > 280
+              ? "text-red-400"
+              : "text-muted-foreground"
+          }`}
+        >
           {editedCaption.length}/280
         </div>
       </div>

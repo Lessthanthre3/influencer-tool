@@ -37,60 +37,77 @@ export function PhotoDetail({
 
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{photo.filename}</SheetTitle>
-        </SheetHeader>
-
-        <div className="space-y-4 mt-4">
+      <SheetContent className="w-full sm:max-w-lg overflow-y-auto p-0">
+        {/* Image header */}
+        <div className="relative">
           <img
             src={photo.blobUrl}
             alt={photo.filename}
-            className="w-full rounded-lg"
+            className="w-full aspect-[4/3] object-cover"
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+        </div>
+
+        <div className="px-6 pb-6 -mt-8 relative space-y-5">
+          <SheetHeader>
+            <SheetTitle className="text-base">{photo.filename}</SheetTitle>
+          </SheetHeader>
 
           {photo.analysis && (
             <>
-              <div className="flex items-center gap-2">
+              {/* Score + verdict */}
+              <div className="flex items-start gap-3">
                 <ScoreBadge score={photo.analysis.score} />
-                <span className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground flex-1 leading-relaxed">
                   {photo.analysis.verdict}
-                </span>
+                </p>
               </div>
 
+              {/* Edit suggestions */}
               {photo.analysis.editSuggestions.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-sm font-medium">Edit Suggestions</div>
-                  <ul className="space-y-1">
+                <div className="space-y-2.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Edit Suggestions
+                  </div>
+                  <div className="space-y-2">
                     {photo.analysis.editSuggestions.map((s, i) => (
-                      <li
+                      <div
                         key={i}
-                        className="text-sm text-muted-foreground flex gap-2"
+                        className="flex gap-2.5 text-sm bg-amber-500/10 border border-amber-500/20 rounded-lg p-3"
                       >
-                        <span className="text-amber-500 shrink-0">→</span> {s}
-                      </li>
+                        <span className="text-amber-400 shrink-0">→</span>
+                        <span className="text-muted-foreground">{s}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               )}
 
               <Separator />
 
+              {/* Captions */}
               <CaptionPicker
                 analysis={photo.analysis}
                 selectedCaption={photo.selectedCaption}
                 onSelect={(caption) => onUpdate(photo.id, caption)}
               />
 
-              <div className="text-xs text-muted-foreground">
-                Best time to post:{" "}
-                <span className="font-medium">
-                  {photo.analysis.bestTime}
+              {/* Posting info */}
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>
+                  Best time:{" "}
+                  <span className="font-medium text-foreground">
+                    {photo.analysis.bestTime}
+                  </span>
+                </span>
+                <span className="font-mono">
+                  {photo.analysis.hashtags.slice(0, 3).join(" ")}
                 </span>
               </div>
 
               <Separator />
 
+              {/* Actions */}
               <div className="flex gap-2">
                 <Button
                   onClick={() => onPost(photo.id)}
@@ -100,20 +117,37 @@ export function PhotoDetail({
                     photo.posted ||
                     posting
                   }
-                  className="flex-1"
+                  className={`flex-1 gap-2 ${
+                    photo.posted
+                      ? "bg-emerald-600 hover:bg-emerald-600"
+                      : "bg-blue-600 hover:bg-blue-700"
+                  }`}
                 >
-                  {photo.posted
-                    ? "Posted"
-                    : posting
-                    ? "Posting..."
-                    : !twitterConnected
-                    ? "Connect Twitter First"
-                    : "Post to Twitter"}
+                  {photo.posted ? (
+                    <>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                      Posted
+                    </>
+                  ) : posting ? (
+                    "Posting..."
+                  ) : !twitterConnected ? (
+                    "Connect Twitter First"
+                  ) : (
+                    <>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                      Post to Twitter
+                    </>
+                  )}
                 </Button>
                 <Button
-                  variant="destructive"
+                  variant="outline"
                   size="icon"
                   onClick={() => onRemove(photo.id)}
+                  className="shrink-0"
                 >
                   ✕
                 </Button>
@@ -124,9 +158,9 @@ export function PhotoDetail({
                   href={`https://twitter.com/i/status/${photo.tweetId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-blue-400 hover:underline"
+                  className="block text-center text-xs text-blue-400 hover:underline"
                 >
-                  View tweet →
+                  View live tweet →
                 </a>
               )}
             </>
